@@ -46,8 +46,25 @@ def main():
 
     out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
     os.makedirs(out_dir, exist_ok=True)
-    with open(os.path.join(out_dir, "entry.txt"), "w", encoding="utf-8") as f:
+    out_path = os.path.join(out_dir, "entry.txt")
+    with open(out_path, "w", encoding="utf-8") as f:
         f.write(text)
+
+    # Read back what was written and verify it byte-for-byte, so a
+    # write that silently truncated or altered the line can never
+    # reach the judge unnoticed. Also confirms the written bytes are
+    # a single line with no trailing newline.
+    with open(out_path, "r", encoding="utf-8") as f:
+        written = f.read()
+    if written != text:
+        raise SystemExit(
+            "verification failed: written file differs from the drafted line"
+        )
+    if "\n" in written or written.endswith("\n"):
+        raise SystemExit(
+            "verification failed: written file is not a single line "
+            "with no trailing newline"
+        )
 
 
 if __name__ == "__main__":
